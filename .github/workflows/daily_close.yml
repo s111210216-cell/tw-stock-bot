@@ -1,0 +1,57 @@
+name: 台股盤後正式收盤結算機器人
+
+on:
+  schedule:
+    # 台灣時間 週一至週五 16:45（UTC 08:45）：抓取正式收盤價
+    - cron: "45 8 * * 1-5"
+    # 台灣時間 週一至週五 20:30（UTC 12:30）：複核收盤價並補抓三大法人買賣超
+    - cron: "30 12 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      target_date:
+        description: "指定日期（選填，格式 YYYY-MM-DD；留空代表今天）"
+        required: false
+        default: ""
+      fetch_inst:
+        description: "是否順便抓取三大法人明細（1=抓，0=先不抓）"
+        required: false
+        default: "1"
+
+permissions:
+  contents: write
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 取得專案檔案
+        uses: actions/checkout@v4
+
+      - name: 設定 Python 環境
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 安裝 requests 套件
+        run: pip install --upgrade pip && pip install requests
+
+      - name: 執行台股收盤與籌碼收集
+        env:
+          TARGET_DATE: ${{ github.event.inputs.target_date }}
+          FETCH_INST: ${{ github.event.inputs.fetch_inst || '1' }}
+          FINMIND_TOKEN: ${{ secrets.FINMIND_TOKEN }}
+        run: python daily_close_collector.py
+
+      - name: 自動存檔回 GitHub 儲存庫
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for f in tw_stock_history.csv latest_report.md latest_snapshot.json; do
+            if [ -f "$f" ]; then git add "$f"; fi
+          done
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Taiwan stock close data ($(TZ=Asia/Taipei date +%Y-%m-%d_%H:%M))"
+            git push
+          else
+            echo "今日無新資料變動，略過 commit。"
+          fi
