@@ -1,6 +1,6 @@
 {
   "target_date": "2026-12-22",
-  "run_time_tw": "2026-12-22 17:29:41",
+  "run_time_tw": "2026-12-22 21:34:47",
   "twse_date": "2026-12-21",
   "tpex_date": "2026-12-22",
   "rows": [
@@ -107,9 +107,9 @@
       "volume_shares": 18089617,
       "source": "TPEx_OpenAPI",
       "foreign_net_shares": -2375656,
-      "trust_net_shares": 3099000,
+      "trust_net_shares": 2643000,
       "dealer_net_shares": -64211,
-      "total_inst_net_shares": 659133,
+      "total_inst_net_shares": 203133,
       "note": ""
     },
     {
@@ -122,7 +122,7 @@
       "low": 58.2,
       "close": 58.6,
       "change": "-0.90",
-      "volume_shares": 2103480,
+      "volume_shares": 3098480,
       "source": "TPEx_OpenAPI",
       "foreign_net_shares": -840770,
       "trust_net_shares": 99000,
