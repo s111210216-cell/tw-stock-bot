@@ -9,7 +9,7 @@ from google.genai import types
 # ==========================================
 # 1. 你只需要改這 3 行（對應你原本的報表）
 # ==========================================
-"tw_stock_history.csv"   # 你的報表檔路徑（CSV 或 JSON 都可以）
+REPORT_PATH = "tw_stock_history.csv"   # 你的報表檔路徑（CSV 或 JSON 都可以）
 CODE_COL = "代號"                   # 股票代號欄位名
 PRICE_COL = "收盤價"                # 收盤價欄位名
 
