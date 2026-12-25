@@ -1,0 +1,40 @@
+name: Auto Daily Stock Judge
+
+on:
+  # 方式 A：讓你隨時可以手動點按鈕測試
+  workflow_dispatch:
+  # 方式 B：只要你的報表檔一更新，就自動觸發
+  push:
+    paths:
+      - "daily_report.csv"   # 改成你第 2 步填的 REPORT_PATH
+
+permissions:
+  contents: write
+
+jobs:
+  run-judge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 下載專案檔案
+        uses: actions/checkout@v4
+
+      - name: 設定 Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: 安裝套件
+        run: pip install pandas google-genai
+
+      - name: 執行帳本與 Gemini 決策
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python daily_judge.py
+
+      - name: 把戰報存回 GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add daily_result.md
+          git commit -m "Update daily_result.md [skip ci]" || exit 0
+          git push
