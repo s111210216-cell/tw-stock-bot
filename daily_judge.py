@@ -176,9 +176,28 @@ if decision is None:
 # ==========================================
 now_str = datetime.now().strftime("%Y-%m-%d %H:%M")
 signals_md = "\n".join(f"- {s}" for s in decision.get("cited_signals", []))
+fence = chr(96) * 3
 
-report_md = f"""# 每日自動化戰報（基準日：{latest_date}｜產出：{now_str}）
+report_lines = [
+    f"# 每日自動化戰報（基準日：{latest_date}｜產出：{now_str}）",
+    "",
+    "## 1. Python 精算帳本與硬性風控",
+    f"{fence}text",
+    calc_summary,
+    fence,
+    "",
+    "## 2. Gemini T+1 決策",
+    f"* **動作**：`{decision.get('action')}`",
+    f"* **標的／股數**：`{decision.get('symbol')}` / `{decision.get('qty')}` 股",
+    f"* **信心分數**：`{decision.get('confidence')}`",
+    f"* **決策理由**：{decision.get('reason')}",
+    "* **引用數據依據**：",
+    signals_md,
+    f"* **風險提醒**：{decision.get('risk_note')}",
+    "",
+]
 
-## 1. Python 精算帳本與硬性風控
-```text
-{calc_summary}
+with open("daily_result.md", "w", encoding="utf-8") as f:
+    f.write("\n".join(report_lines))
+
+print("✅ 完成！已產出 daily_result.md")
