@@ -6,7 +6,7 @@ on:
   # 方式 B：只要你的報表檔一更新，就自動觸發
   push:
     paths:
-      - "daily_report.csv"   # 改成你第 2 步填的 REPORT_PATH
+  - "latest_snapshot.json" # 改成你第 2 步填的 REPORT_PATH
 
 permissions:
   contents: write
